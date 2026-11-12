@@ -1,9 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
   env: {
-    pageSize: 50,
+    pageSize: "50",
   },
   typescript: {
     // !! WARN !!
