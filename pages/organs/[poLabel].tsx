@@ -1,3 +1,5 @@
+import type { NextPage } from "next"
+import { withPageInput } from "../../utils/withPageInput"
 import Head from "next/head"
 import { useRouter } from "next/router"
 import React, { useContext } from "react"
@@ -18,7 +20,7 @@ import { GlobalStoreContext } from "../_app"
 
 import poNameMap from '/public/data/po_name_map.json' assert {type: 'json'}
 
-export const getServerSideProps: GetServerSideProps = async ({ params }) => {
+export const getServerSideProps = withPageInput(async ({ params }) => {
   const poTerm = params.poLabel as string
   // const species = await getAllSpecies()
   const species = await getSpeciesHavingOrgan(poTerm)
@@ -40,7 +42,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params }) => {
       topSpmByMeanResult: JSON.parse(JSON.stringify(topSpmByMeanResult)),
     },
   }
-}
+})
 
 interface ITopSpmResult {
   numSasTotal: number
@@ -117,6 +119,8 @@ const OrganShowPage: NextPage<IProps> = ({ poName, species, topSpmByMedianResult
         {/* <p>Selected species taxid: {JSON.stringify(selectedSpecies)}</p>
         <p>Selected species taxid: {JSON.stringify(selectedSpeciesId)}</p> */}
         <Select
+          classNamePrefix="peo-species-select"
+          inputId="speciesSelect"
           defaultValue={speciesOptions[0]}
           options={speciesOptions}
           noOptionsMessage={() => "No such species"}

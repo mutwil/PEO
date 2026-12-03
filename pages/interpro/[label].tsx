@@ -1,3 +1,4 @@
+import { withPageInput } from "../../utils/withPageInput"
 import React from "react"
 import Head from "next/head"
 import { NextPage } from "next"
@@ -8,7 +9,7 @@ import Header1 from "../../components/atomic/texts/Header1"
 import InterproShowTable from "../../components/tables/InterproShowTable"
 import { getOneGeneAnnotation } from "../../utils/geneAnnotations"
 
-export const getServerSideProps: GetServerSideProps = async ({ params, query }) => {
+export const getServerSideProps = withPageInput(async ({ params, query }) => {
   const geneAnnotation = await getOneGeneAnnotation({ type: "INTERPRO", label: params.label })
 
   // Unknown/retired PFAM accession must 404 rather than 500 — same fix as the
@@ -22,7 +23,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, query }) 
       geneAnnotation: JSON.parse(JSON.stringify(geneAnnotation))
     }
   }
-}
+})
 
 interface IProps {
   geneAnnotation: object

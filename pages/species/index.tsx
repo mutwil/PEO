@@ -1,4 +1,5 @@
-import type { GetServerSideProps, NextPage } from 'next'
+import { withPageInput } from "../../utils/withPageInput"
+import type { NextPage } from 'next'
 import Head from 'next/head'
 import { ObjectId } from 'bson'
 
@@ -10,7 +11,7 @@ import React from 'react'
 import Link from 'next/link'
 import SpeciesIndexTable from '../../components/tables/SpeciesIndexTable'
 
-export const getServerSideProps: GetServerSideProps = async () => {
+export const getServerSideProps = withPageInput(async () => {
   await connectMongo()
   const species = await Species.find({})
   
@@ -19,7 +20,7 @@ export const getServerSideProps: GetServerSideProps = async () => {
       species: JSON.parse(JSON.stringify(species)),
     }
   }
-}
+})
 
 const SpeciesIndexPage: NextPage = ({ species }) => {
   return (

@@ -1,3 +1,4 @@
+import { withPageInput } from "../../utils/withPageInput"
 import React from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -14,13 +15,13 @@ enum QueryStatus {
   SUCCESS = "success",
 }
 
-export async function getServerSideProps(context) {
+export const getServerSideProps = withPageInput(async () => {
   return {
     props: {
       DIAMOND_URL: process.env.DIAMOND_URL
     },
   }
-}
+})
 
 const ProteinSearchPage: NextPage = ({ DIAMOND_URL }) => {
   const [ results, setResults ] = React.useState([])

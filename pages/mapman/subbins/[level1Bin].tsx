@@ -1,6 +1,7 @@
+import { withPageInput } from "../../../utils/withPageInput"
 import React from "react"
 import Head from "next/head"
-import { GetServerSideProps, NextPage } from "next"
+import { NextPage } from "next"
 import { useRouter } from "next/router"
 
 import Layout from "../../../components/Layout"
@@ -9,7 +10,7 @@ import { getMapmanLevel1Bins, getMapmanSubbinsPage } from "../../../utils/geneAn
 import TextLink from "../../../components/atomic/TextLink"
 import MapmanSubbinIndexTable from "../../../components/tables/MapmanSubbinIndexTable"
 
-export const getServerSideProps: GetServerSideProps = async ({ params, query }) => {
+export const getServerSideProps = withPageInput(async ({ params, query }) => {
   const level1Bins = await getMapmanLevel1Bins()
   const level1BinsNameMap = level1Bins.reduce((collector, curr) => {
     collector[curr.bincode] = curr.binname
@@ -26,7 +27,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, query }) 
       numGeneAnnotations: JSON.parse(JSON.stringify(page.pageTotal)),
     }
   }
-}
+})
 
 interface IProps {
   level1BinsNameMap: object

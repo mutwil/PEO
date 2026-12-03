@@ -14,7 +14,7 @@ const Home: NextPage<{ speciesCount: number }> = ({ speciesCount }) => {
   const router = useRouter()
 
   const getGenesSuggestions = async (query) => {
-    const genes = await fetch(`/api/search/geneLabels?searchTerm=${query}`)
+    const genes = await fetch(`/api/search/geneLabels?searchTerm=${encodeURIComponent(query)}`)
       .then(res => res.json())
       .then(data => data.genes)
     return genes
@@ -61,7 +61,7 @@ const Home: NextPage<{ speciesCount: number }> = ({ speciesCount }) => {
           */}
           <SearchBox
             initialValue=""
-            placeholder="Enter your gene ID"
+            placeholder="Enter a gene ID or symbol"
             getSuggestions={getGenesSuggestions}
             submitSearchQuery={(query: string) => {
               router.push({
@@ -88,13 +88,34 @@ const Home: NextPage<{ speciesCount: number }> = ({ speciesCount }) => {
         </div>
       </section>
 
-      <section id="home-other-actions">
-        <div className="flex justify-center my-1.5">
-          {/*
-            * Give suggestions
-            * 
-          */}        
-          </div>
+      <section aria-labelledby="related-tools-heading" className="mx-auto my-8 max-w-4xl overflow-hidden rounded-xl border border-stone-200 bg-white">
+        <h2 id="related-tools-heading" className="border-b border-stone-200 px-5 py-4 text-xl font-semibold text-stone-800">
+          Explore related tools
+        </h2>
+        <ul className="grid gap-x-8 gap-y-5 px-5 py-5 sm:grid-cols-2">
+          <li>
+            <h3 className="font-semibold text-stone-800">
+              <a href="https://conekt.plant.tools/" className="underline decoration-stone-300 underline-offset-4 hover:text-plb-green">More CoNekT</a>
+            </h3>
+            <p className="mt-1 text-sm leading-relaxed text-stone-600">
+              Explore co-expression resources for <a href="https://fungi.guru/" className="underline hover:text-plb-green">fungi</a>,{" "}
+              <a href="https://bacteria.guru/" className="underline hover:text-plb-green">bacteria</a>, and{" "}
+              <a href="https://protist.guru/" className="underline hover:text-plb-green">protists</a>.
+            </p>
+          </li>
+          {[
+            { name: "PlantConnectome", href: "https://plant.connectome.tools/", description: "Explore evidence from the plant literature." },
+            { name: "PlantChatbot", href: "https://plantchatbot.connectome.tools/", description: "Ask graph-grounded plant biology questions." },
+            { name: "Mutwil Lab", href: "https://mutwillab.com/", description: "Visit the lab website for research and news." },
+          ].map(({ name, href, description }) => (
+            <li key={name}>
+              <h3 className="font-semibold text-stone-800">
+                <a href={href} className="underline decoration-stone-300 underline-offset-4 hover:text-plb-green">{name}</a>
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-stone-600">{description}</p>
+            </li>
+          ))}
+        </ul>
       </section>
     </Layout>
   )

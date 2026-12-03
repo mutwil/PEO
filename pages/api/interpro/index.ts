@@ -1,3 +1,5 @@
+import { record, tableQuery } from "../../../utils/requestValidation"
+import { apiInputError } from "../../../utils/apiInputError"
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 import { getGeneAnnotationsPage } from '../../../utils/geneAnnotations'
@@ -9,10 +11,9 @@ export default async function handler(
   switch (req.method) {
     case "GET":
       try {
-        let { pageIndex: pageIndexIn, pageSize: pageSizeIn, queryFilter, sortByObject: sortByStr } = req.query
-        const pageIndex = parseInt(pageIndexIn as string) || 0
-        const pageSize = parseInt(pageSizeIn as string) || parseInt(process.env.pageSize!)
-        const sortByObject = sortByStr ? JSON.parse(sortByStr as string) : {}
+        record(req.query, ["pageIndex", "pageSize", "queryFilter", "sortByObject"])
+
+        const {pageIndex, pageSize, queryFilter, sortByObject} = tableQuery(req.query, ["label", "name", "details.go_terms"])
         const genePage = await getGeneAnnotationsPage({
           type: "INTERPRO",
           pageIndex,
@@ -21,14 +22,13 @@ export default async function handler(
           sortByObject,
         })
         if (pageIndex < 0 || pageIndex > genePage.pageTotal) {
-          res.status(422).json({
+          return res.status(400).json({
             error: `${pageIndex} is an invalid pageIndex`
           })
         }
         res.status(200).json(genePage)
       } catch (error) {
-        console.log(error)
-        res.status(422).json({ error: "invalid query" })
+        return apiInputError(res, error)
       }
       break
     default:

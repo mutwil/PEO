@@ -1,3 +1,5 @@
+import { record, tableQuery, text, objectId, InvalidInput } from "../../../../utils/requestValidation"
+import { apiInputError } from "../../../../utils/apiInputError"
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { Types } from "mongoose"
 const ObjectId = Types.ObjectId
@@ -11,11 +13,14 @@ export default async function handler(
   switch (req.method) {
     case "GET":
       try {
-        let { poLabel, speciesId: speciesIdIn, pageIndex: pageIndexIn, pageSize: pageSizeIn, queryFilter, sortByObject: sortByStr, variant } = req.query
-        const speciesId = new ObjectId(speciesIdIn as string)
-        const pageIndex = parseInt(pageIndexIn as string) || 0
-        const pageSize = parseInt(pageSizeIn as string) || parseInt(process.env.pageSize!)
-        const sortByObject = sortByStr ? JSON.parse(sortByStr as string) : {}
+        record(req.query, ["poLabel", "speciesId", "variant", "pageIndex", "pageSize", "queryFilter", "sortByObject"])
+        const poLabel = text(req.query.poLabel, "poLabel")
+        const speciesId = new ObjectId(objectId(req.query.speciesId, "speciesId"))
+        const variant = req.query.variant
+        if (variant !== undefined && variant !== "mean" && variant !== "median") {
+          throw new InvalidInput("variant must be mean or median")
+        }
+        const {pageIndex, pageSize, queryFilter, sortByObject} = tableQuery(req.query, ["species.name", "gene.label", "spm", "spm_med", "med_tpm", "avg_tpm", "mapman_annotations", "samples"])
 
         const genePage = variant === "median" ?
           await getOrganSpecificSasByMedian({
@@ -37,14 +42,13 @@ export default async function handler(
           })
 
         if (pageIndex < 0 || pageIndex > genePage.pageTotal) {
-          res.status(422).json({
+          return res.status(400).json({
             error: `${pageIndex} is an invalid pageIndex`
           })
         }
         res.status(200).json(genePage)
       } catch (error) {
-        console.log(error)
-        res.status(422).json({ error: "invalid query" })
+        return apiInputError(res, error)
       }
       break
     default:

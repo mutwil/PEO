@@ -1,0 +1,92 @@
+.ortho-explorer { position:relative; width:100%; height:calc(100vh - 11rem); min-height:576px; font-family:inherit; letter-spacing:normal; }
+.ortho-explorer .app { height:100%; grid-template-columns:clamp(220px,20vw,300px) minmax(0,1fr); }
+.ortho-explorer .app:has(.right-col) { grid-template-columns:clamp(220px,20vw,300px) minmax(0,1fr) clamp(260px,23vw,370px); }
+.ortho-explorer .app.rightcol-hidden { grid-template-columns:clamp(220px,20vw,300px) minmax(0,1fr)!important; }
+.ortho-explorer .sidebar,.ortho-explorer .right-col { --bg:#fff; --panel:#f7f9f6; --panel-border:#cbd7ce; --text:#243d2d; --muted:#526657; --accent:#396949; background:var(--panel); color:var(--text); }
+.ortho-explorer :is(.sidebar,.right-col) :is(h1,h2,h3,h4) { color:#254d34; font-weight:600; }
+.ortho-explorer .rightcol-hide,.ortho-explorer .sidebar .mini-pill,.ortho-explorer .right-col .mini-pill { background:#e6ede7; color:#31573d; }
+.ortho-explorer .right-col :is(textarea,input,select) { background:#fff; color:#263c2d; }
+.ortho-explorer .right-col :is(.example-chip,.link-og,.rho,.fc) {color:#295c43}
+.ortho-explorer .topbar-actions {flex-wrap:wrap}
+@media(max-width:900px){
+  .ortho-explorer {height:auto; min-height:0;}
+  .ortho-explorer .app,.ortho-explorer .app:has(.right-col),.ortho-explorer .app.rightcol-hidden { display:flex; flex-direction:column; height:auto;}
+  .ortho-explorer .map {order:0; height:65vh; min-height:420px;}
+  .ortho-explorer .sidebar {order:1; max-height:420px;}
+  .ortho-explorer .right-col {order:2;}
+  .ortho-explorer .topbar {max-width:calc(100% - 24px);}
+  .ortho-explorer .legend {top:auto; bottom:40px;max-height:32%;}
+}
+.ortho-explorer .right-col { overflow-y:auto; }
+.ortho-explorer .right-col > :not(.rightcol-hide) { flex:0 0 auto; max-height:none; overflow:visible; }
+.ortho-explorer .cohort-composition { padding:12px; border-bottom:1px solid var(--panel-border); }
+.ortho-explorer .cohort-composition h3 { font-size:15px; }
+.ortho-explorer .cohort-composition table { width:100%; margin:6px 0 10px; font-size:12px; table-layout:fixed; }
+.ortho-explorer .cohort-composition th,.ortho-explorer .cohort-composition td { text-align:right; padding:4px 2px; overflow-wrap:anywhere; border-bottom:1px solid var(--panel-border); font-variant-numeric:tabular-nums; }
+.ortho-explorer .cohort-composition th:first-child { text-align:left; }
+.ortho-explorer .cohort-composition summary,.ortho-explorer .trait-compare summary { cursor:pointer; padding:5px 0; font-weight:600; }
+.ortho-explorer .trait-compare { margin:6px 0; color:var(--accent); }
+.ortho-explorer .trait-compare label { display:flex; justify-content:space-between; align-items:center; gap:6px; margin:4px 0; }
+.ortho-explorer .trait-compare select { min-width:0; width:72%; padding:4px; }
+.ortho-explorer .trait-compare button { background:#365e47; color:white; padding:5px 9px; border-radius:4px; }
+.ortho-explorer .gene-mapping { padding:6px 0; font-size:12px; }
+.ortho-explorer .trait-choice { display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:5px 7px; color:var(--text); border-radius:4px; overflow-wrap:anywhere; }
+.ortho-explorer .trait-choice:hover,.ortho-explorer .trait-choice[aria-pressed=true] { background:#dce9dd; color:#24462e; }
+.ortho-explorer .trait-choice[aria-pressed=true] { font-weight:650; }
+.ortho-explorer .trait-choice .q-dot { flex-shrink:0; }
+.ortho-explorer .trait-compare { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; }
+.ortho-explorer .trait-compare label { justify-content:flex-start; }
+.ortho-explorer .trait-compare select { width:auto; max-width:190px; }
+.ortho-explorer .family-expression { padding:12px; border-bottom:1px solid var(--panel-border); }
+.ortho-explorer .family-expression h3 { font-size:15px; }
+.ortho-explorer .family-options { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.ortho-explorer .family-options label { display:grid; gap:2px; font-size:12px; }
+.ortho-explorer .family-options select { padding:3px; border:1px solid var(--panel-border); }
+.ortho-explorer .family-rows { max-height:280px; overflow:auto; margin:6px 0; }
+.ortho-explorer .family-rows table { width:100%; font-size:12px; font-variant-numeric:tabular-nums; }
+.ortho-explorer .family-rows :is(td,th) { text-align:right; padding:4px 3px; vertical-align:top; border-bottom:1px solid var(--panel-border); }
+.ortho-explorer .family-rows thead th { position:sticky; top:0; background:var(--panel); }
+.ortho-explorer .family-rows th:first-child { text-align:left; }
+.ortho-explorer .family-rows small { display:block; font-weight:normal; overflow-wrap:anywhere; }
+.ortho-explorer .family-download { text-decoration:underline; font-size:12px; }
+.ortho-explorer .family-key { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; }
+.ortho-explorer .family-key span { display:inline-flex; align-items:center; gap:4px; }
+.ortho-explorer .family-key i { display:inline-block; width:10px; height:10px; border-radius:2px; }
+.ortho-explorer .comparison-organ { display:grid; gap:3px; margin:7px 0; font-size:12px; font-weight:600; }
+.ortho-explorer .comparison-organ select { appearance:auto; cursor:pointer; width:100%; min-width:0; padding:5px; border:1px solid var(--panel-border); border-radius:3px; background:var(--bg); color:var(--text); font-weight:normal; }
+.ortho-explorer .family-organ { align-self:end; padding:4px 0; font-size:12px; overflow-wrap:anywhere; }
+.ortho-explorer .single-cell-mode {
+  --panel-2: var(--bg);
+  --border: var(--panel-border);
+  --error: #c23939;
+}
+.ortho-explorer .single-cell-mode .cell-controls {
+  display: grid;
+  gap: 8px;
+}
+.ortho-explorer .single-cell-mode .cell-controls label {
+  display: grid;
+  gap: 2px;
+}
+.ortho-explorer .single-cell-mode .map .gene-search {
+  --panel: #1a1d29;
+  --text: #d6d9e0;
+  --muted: #a0a9bb;
+}
+.ortho-explorer .single-cell-mode .sidebar,
+.ortho-explorer .single-cell-mode .right-col {
+  --panel-2: var(--panel);
+  --border: var(--panel-border);
+}
+.ortho-explorer .single-cell-mode .map {
+  --panel: #1a1d29;
+  --text: #d6d9e0;
+  --muted: #a0a9bb;
+}
+.ortho-explorer .single-cell-mode .map .gene-search {
+  max-width: 100%;
+}
+.ortho-explorer .single-cell-mode .map .overlay {
+  top: auto;
+  bottom: 30px;
+}

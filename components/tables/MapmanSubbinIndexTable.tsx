@@ -41,10 +41,10 @@ const MapmanSubbinIndexTable: React.FC<IProps> = ({ level1Bin, initialGeneAnnota
     if (fetchId === fetchIdRef.current) {
       let apiUrl = `/api/mapman?pageIndex=${pageIndex}&pageSize=${pageSize}&level1Bin=${level1Bin}`
       if (queryFilter) {
-        apiUrl += `&queryFilter=${queryFilter}`
+        apiUrl += `&queryFilter=${encodeURIComponent(queryFilter)}`
       }
       if (Object.keys(sortByObject).length > 0) {
-        apiUrl += `&sortByObject=${JSON.stringify(sortByObject)}`
+        apiUrl += `&sortByObject=${encodeURIComponent(JSON.stringify(sortByObject))}`
       }
       fetch(apiUrl)
       .then(res => res.json())

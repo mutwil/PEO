@@ -1,3 +1,4 @@
+import { withPageInput } from "../../utils/withPageInput"
 import { NextPage } from "next";
 import Layout from "../../components/Layout";
 import Head from "next/head";
@@ -154,3 +155,5 @@ const HeatmapPage: NextPage = () => {
 }
 
 export default HeatmapPage
+
+export const getServerSideProps = withPageInput()

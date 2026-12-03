@@ -1,3 +1,5 @@
+import type { NextPage } from "next"
+import { withPageInput } from "../../utils/withPageInput"
 import Head from "next/head"
 import React from "react"
 
@@ -7,7 +9,7 @@ import PoIndexTable from "../../components/tables/PoIndexTable"
 
 import poNameMap from '/public/data/po_name_map.json' assert {type: 'json'}
 
-export const getServerSideProps: GetServerSideProps = async () => {
+export const getServerSideProps = withPageInput(async () => {
   const poTerms = Object.entries(poNameMap).map(([poTerm, poName]) => {
     return {
       poTerm: poTerm,
@@ -20,7 +22,7 @@ export const getServerSideProps: GetServerSideProps = async () => {
       poTerms: poTerms
     },
   }
-}
+})
 
 
 interface IProps {

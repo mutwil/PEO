@@ -1,3 +1,4 @@
+import { withPageInput } from "../../utils/withPageInput"
 import React from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
@@ -33,7 +34,7 @@ const GlobalSearchPage: NextPage = ({}) => {
     Returns array of objects with key `label`
   */
   const getGenesSuggestions = async (query) => {
-    const genes = await fetch(`/api/search/geneLabels?searchTerm=${query}`)
+    const genes = await fetch(`/api/search/geneLabels?searchTerm=${encodeURIComponent(query)}`)
       .then(res => res.json())
       .then(data => data.genes)
     return genes
@@ -53,7 +54,7 @@ const GlobalSearchPage: NextPage = ({}) => {
       undefined,
       {shallow: true}
     )
-    fetch(`/api/search/genes?searchTerm=${query}`)
+    fetch(`/api/search/genes?searchTerm=${encodeURIComponent(query)}`)
       .then(res => res.json())
       .then(data => {
         setResults(data)
@@ -63,7 +64,7 @@ const GlobalSearchPage: NextPage = ({}) => {
 
   const changeSearchPage = async (pageIndex: number) => {
     setLoading(true)
-    const genes = await fetch(`/api/search/genes?searchTerm=${queryTerm}&pageIndex=${pageIndex}`)
+    const genes = await fetch(`/api/search/genes?searchTerm=${encodeURIComponent(queryTerm)}&pageIndex=${pageIndex}`)
       .then(res => res.json())
       .then(data => {
         setResults(data)
@@ -80,9 +81,16 @@ const GlobalSearchPage: NextPage = ({}) => {
       <section className="my-4" id="search-box">
         <SearchBox
           initialValue={queryTerm}
-          placeholder="Search for anything (genes for now) ..."
+          placeholder="Enter a gene ID or symbol"
           isLoadingResults={loading}
           getSuggestions={getGenesSuggestions}
+          handleSelectRedirect={async (id: string) => {
+            const response = await fetch(`/api/search/geneParams/${encodeURIComponent(id)}`)
+            if (response.ok) {
+              const gene = await response.json()
+              router.push(`/species/${gene.species.tax}/genes/${encodeURIComponent(gene.label)}`)
+            }
+          }}
           submitSearchQuery={fetchResults}
         />
       </section>
@@ -143,3 +151,5 @@ const GlobalSearchPage: NextPage = ({}) => {
 }
 
 export default GlobalSearchPage
+
+export const getServerSideProps = withPageInput()

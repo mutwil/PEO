@@ -10,12 +10,13 @@ interface AliasEntry {
 
 interface IProps {
   label: string
+  matchedSymbol?: string
   alias: AliasEntry[]
   speciesName: string
   taxid: number
 }
 
-const GeneCard: React.FC<IProps> = ({ label, alias, speciesName, taxid }) => {
+const GeneCard: React.FC<IProps> = ({ label, matchedSymbol, alias, speciesName, taxid }) => {
   return (
     <div className="bg-white border rounded-xl drop-shadow-md my-3 p-4">
       <div className="my-3">
@@ -26,7 +27,7 @@ const GeneCard: React.FC<IProps> = ({ label, alias, speciesName, taxid }) => {
       <h3 className="text-lg font-medium pb-1">
         <Link href={`/species/${taxid}/genes/${label}`}>
           <a className="text-plb-green hover:underline active:text-plb-red">
-            {label}
+            {matchedSymbol && matchedSymbol + " · "}{label}
           </a>
         </Link>
       </h3>

@@ -1,13 +1,14 @@
+import { withPageInput } from "../../utils/withPageInput"
 import React from 'react'
 import Head from "next/head"
-import { GetServerSideProps, NextPage } from 'next'
+import { NextPage } from 'next'
 
 import Layout from '../../components/Layout'
 import Header1 from '../../components/atomic/texts/Header1'
 import { getGeneAnnotationsPage } from '../../utils/geneAnnotations'
 import InterproIndexTable from '../../components/tables/InterproIndexTable'
 
-export const getServerSideProps: GetServerSideProps = async () => {
+export const getServerSideProps = withPageInput(async () => {
   const page = await getGeneAnnotationsPage({type: "INTERPRO"})
 
   return {
@@ -16,7 +17,7 @@ export const getServerSideProps: GetServerSideProps = async () => {
       numGeneAnnotations: JSON.parse(JSON.stringify(page.pageTotal))
     }
   }
-}
+})
 
 interface IProps {
   geneAnnotations: object[]

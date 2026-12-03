@@ -43,7 +43,7 @@ const MapmanIndexTable: React.FC<IProps> = ({ initialGeneAnnotations, pageTotal 
     if (fetchId === fetchIdRef.current) {
       let apiUrl = `/api/mapman?pageIndex=${pageIndex}&pageSize=${pageSize}`
       if (queryFilter) {
-        apiUrl += `&queryFilter=${queryFilter}`
+        apiUrl += `&queryFilter=${encodeURIComponent(queryFilter)}`
       }
       fetch(apiUrl)
       .then(res => res.json())

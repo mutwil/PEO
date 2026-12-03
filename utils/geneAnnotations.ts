@@ -1,3 +1,4 @@
+import { escapeRegex } from "./requestValidation"
 import GeneAnnotation from "../models/geneAnnotation";
 import connectMongo from "./connectMongo";
 
@@ -6,8 +7,8 @@ import mapmanLevel1Bins from '/public/data/mapman_level1_bins.json' assert {type
 
 interface InputArgs {
   type: string
-  pageIndex: number
-  pageSize: number
+  pageIndex?: number
+  pageSize?: number
   queryFilter?: string | null
   sortByObject?: object
 }
@@ -23,8 +24,8 @@ export const getGeneAnnotationsPage = async ({
   const queryObject = { type: type }
   if (queryFilter) {
     queryObject["$or"] = [
-      { name: { "$regex": new RegExp(queryFilter), "$options": "i" } },
-      { label: { "$regex": new RegExp(queryFilter), "$options": "i" } },
+      { name: { "$regex": new RegExp(escapeRegex(queryFilter)), "$options": "i" } },
+      { label: { "$regex": new RegExp(escapeRegex(queryFilter)), "$options": "i" } },
     ]
   }
   const geneAnnotations = await GeneAnnotation.find(queryObject)
@@ -76,8 +77,8 @@ export const getMapmanLevel1Bins = async () => {
 
 interface InputArgs {
   level1Bin: number
-  pageIndex: number
-  pageSize: number
+  pageIndex?: number
+  pageSize?: number
   queryFilter?: string | null
   sortByObject?: object
 }
@@ -95,11 +96,11 @@ export const getMapmanSubbinsPage = async ({
     // NOTE: this is $and not $or like in the getGeneAnnotationPage function
     // This means that user cannot search for Mapman annoation by the full bin label here
     queryObject["$and"] = [
-      { name: { "$regex": new RegExp(queryFilter), "$options": "i" } },
-      { label: { "$regex": new RegExp(`^${level1Bin}\.`), "$options": "i" } },
+      { name: { "$regex": new RegExp(escapeRegex(queryFilter)), "$options": "i" } },
+      { label: { "$regex": new RegExp(`^${level1Bin}\\.`), "$options": "i" } },
     ]
   } else {
-    queryObject.label = { "$regex": new RegExp(`^${level1Bin}\.`), "$options": "i" }
+    queryObject.label = { "$regex": new RegExp(`^${level1Bin}\\.`), "$options": "i" }
   }
   const geneAnnotations = await GeneAnnotation.find(queryObject)
     .sort(sortByObject)

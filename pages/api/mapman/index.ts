@@ -1,3 +1,5 @@
+import { record, tableQuery, integer } from "../../../utils/requestValidation"
+import { apiInputError } from "../../../utils/apiInputError"
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 import { getGeneAnnotationsPage, getMapmanSubbinsPage } from '../../../utils/geneAnnotations'
@@ -9,13 +11,12 @@ export default async function handler(
   switch (req.method) {
     case "GET":
       try {
-        let { pageIndex: pageIndexIn, paegSize: pageSizeIn, queryFilter, sortByObject: sortByStr, level1Bin: level1BinIn } = req.query
-        const pageIndex = parseInt(pageIndexIn as string) || 0
-        const pageSize = parseInt(pageSizeIn as string) || parseInt(process.env.pageSize!)
-        const sortByObject = sortByStr ? JSON.parse(sortByStr as string) : {}
+        record(req.query, ["level1Bin", "pageIndex", "pageSize", "queryFilter", "sortByObject"])
+        const level1BinIn = req.query.level1Bin
+        const {pageIndex, pageSize, queryFilter, sortByObject} = tableQuery(req.query, ["label", "name", "details.desc"])
         let genePage
-        if (level1BinIn) {
-          const level1Bin = parseInt(level1BinIn as string)
+        if (level1BinIn !== undefined) {
+          const level1Bin = integer(level1BinIn, "level1Bin", 0, 999)
           genePage = await getMapmanSubbinsPage({
             level1Bin,
             pageIndex,
@@ -33,14 +34,13 @@ export default async function handler(
           })
         }
         if (pageIndex < 0 || pageIndex > genePage.pageTotal) {
-          res.status(422).json({
+          return res.status(400).json({
             error: `${pageIndex} is an invalid pageIndex`
           })
         }
         res.status(200).json(genePage)
       } catch (error) {
-        console.log(error)
-        res.status(422).json({ error: "invalid query" })
+        return apiInputError(res, error)
       }
       break
     default:

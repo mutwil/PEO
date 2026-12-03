@@ -1,6 +1,7 @@
+import { withPageInput } from "../../utils/withPageInput"
 import React from 'react'
 import Head from "next/head"
-import { GetServerSideProps, NextPage } from 'next'
+import { NextPage } from 'next'
 
 import { getGeneAnnotationsPage, getMapmanLevel1Bins } from '../../utils/geneAnnotations'
 
@@ -11,7 +12,7 @@ import MapmanLevel1IndexTable from '../../components/tables/MapmanLevel1IndexTab
 import { TabBodyGroup, TabBodyItem, TabGroup, TabHeaderGroup, TabHeaderItem } from '../../components/atomic/tabs'
 import MapmanLevel1Cards from '../../components/cards/MapmanLevel1Cards'
 
-export const getServerSideProps: GetServerSideProps = async ({ params, query }) => {
+export const getServerSideProps = withPageInput(async ({ params, query }) => {
   const level1Bins = await getMapmanLevel1Bins()
   const page = await getGeneAnnotationsPage({ type: "MAPMAN" })
 
@@ -22,7 +23,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, query }) 
       numGeneAnnotations: JSON.parse(JSON.stringify(page.pageTotal)),
     }
   }
-}
+})
 
 interface IProps {
   level1Bins: any[]

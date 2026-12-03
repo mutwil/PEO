@@ -1,29 +1,24 @@
+import { record, pagination, text } from "../../../utils/requestValidation"
+import { apiInputError } from "../../../utils/apiInputError"
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 import { getGenesSearchPage } from '../../../utils/genes'
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<Data>
+  res: NextApiResponse
 ) {
   switch (req.method) {
     case "GET":
       try {
-        const { searchTerm, pageIndex, pageSize } = req.query
-        /*
-          No regex escaping here: the search below is a $gte/$lt range query,
-          not a regex. Escaping inserted literal backslashes into the term, so
-          any identifier containing "." "_" "-" or "/" — which is most gene IDs
-          — was searched for in a form that cannot match what is stored.
-        */
-        const parsedPageIndex = pageIndex ? parseInt(pageIndex) : 0
-        const parsedPageSize = pageSize ? parseInt(pageSize) : process.env.pageSize
+        record(req.query, ["searchTerm", "pageIndex", "pageSize"])
+        const searchTerm = text(req.query.searchTerm, "searchTerm", 200, true)
+        const {pageIndex: parsedPageIndex, pageSize: parsedPageSize} = pagination(req.query)
 
         const results = await getGenesSearchPage(searchTerm, parsedPageIndex, parsedPageSize)
         res.status(200).json(results)
       } catch (error) {
-        console.log(error)
-        res.status(422).json({ error: "invalid query" })
+        return apiInputError(res, error)
       }
       break
     default:

@@ -1,3 +1,4 @@
+import { withPageInput } from "../../../utils/withPageInput"
 import React from "react";
 import Head from "next/head"
 import { NextPage } from "next"
@@ -10,10 +11,10 @@ import connectMongo from "../../../utils/connectMongo"
 import Species from "../../../models/species"
 import { getGenesPage } from "../../../utils/genes"
 
-export const getServerSideProps: GetServerSideProps = async ({ params, query }) => {
+export const getServerSideProps = withPageInput(async ({ params, query }) => {
   connectMongo()
   const this_species = await Species.findOne({"tax": params.taxid})
-  const pageIndex = query.pageIndex ? Math.max(parseInt(query.pageIndex), 0) : 0
+  const pageIndex = Number(query.pageIndex ?? 0)
   const genePage = await getGenesPage({
     taxid: params.taxid,
     pageIndex,
@@ -26,7 +27,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, query }) 
       numGenes: genePage.numGenes,
     },
   }
-}
+})
 
 interface IProps {
   species: Species

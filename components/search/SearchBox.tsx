@@ -169,7 +169,7 @@ const SearchBox = ({
                   `border-b last:border-0 py-1.5 hover:bg-slate-100
                   ${index === selectedIndex && "bg-plb-green/25"}`
                 }
-                key={item.label}
+                key={item._id}
                 data-gene-id={item._id}
                 data-gene-label={item.label}
                 onClick={(event) => {
@@ -180,7 +180,7 @@ const SearchBox = ({
                   handleSelectRedirect(event.target.dataset.geneId)
                 }}
               >
-                {item.label}
+                {item.matchedSymbol && item.matchedSymbol + " · "}{item.label}
               </div>
             ))}
           </div>

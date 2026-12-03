@@ -3,3 +3,123 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --peo-bg: #151d19;
+  --peo-surface: #202b25;
+  --peo-raised: #2b3931;
+  --peo-hover: #34463a;
+  --peo-border: #495c50;
+  --peo-text: #edf3ee;
+  --peo-muted: #b6c5ba;
+  --peo-link: #a2d7ad;
+  background-color: var(--peo-bg);
+  color: var(--peo-text);
+}
+
+[data-theme="dark"] .peo-theme-toggle {
+  background: var(--peo-link);
+  border-color: var(--peo-link);
+  color: var(--peo-bg);
+}
+
+[data-theme="dark"] :is(.bg-stone-100, .bg-slate-100) {
+  background-color: var(--peo-bg);
+}
+
+[data-theme="dark"] :is(.bg-white, .bg-gray-50) {
+  background-color: var(--peo-surface);
+}
+
+[data-theme="dark"] :is(.bg-gray-100, .bg-gray-200, .bg-stone-200, .bg-green-50, .bg-green-100, .bg-plb-light) {
+  background-color: var(--peo-raised);
+}
+
+[data-theme="dark"] :is(.hover\:bg-gray-100, .hover\:bg-gray-200, .hover\:bg-green-100):hover {
+  background-color: var(--peo-hover);
+}
+
+[data-theme="dark"] :is(.border-gray-200, .border-gray-300, .border-gray-400, .border-stone-200, .border-stone-300) {
+  border-color: var(--peo-border);
+}
+
+[data-theme="dark"] :is(.text-black, .text-slate-900, .text-gray-900, .text-gray-800, .text-gray-700, .text-stone-800, .text-neutral-700) {
+  color: var(--peo-text);
+}
+
+[data-theme="dark"] :is(.text-gray-400, .text-gray-500, .text-gray-600, .text-stone-400, .text-stone-500, .text-stone-600) {
+  color: var(--peo-muted);
+}
+
+[data-theme="dark"] :is(.text-plb-green, .text-green-800, .hover\:text-plb-green:hover, .active\:text-plb-green:active) {
+  color: var(--peo-link);
+}
+
+[data-theme="dark"] :is(.text-plb-red, .text-red-700, .text-red-800, .active\:text-plb-red:active) {
+  color: #ffaaa9;
+}
+
+[data-theme="dark"] .bg-red-50 {
+  background-color: #452a2c;
+}
+
+[data-theme="dark"] .bg-plb-green {
+  background-color: #315840;
+}
+
+[data-theme="dark"] .ortho-explorer :is(.sidebar, .right-col) {
+  --bg: var(--peo-bg);
+  --panel: var(--peo-surface);
+  --panel-border: var(--peo-border);
+  --text: var(--peo-text);
+  --muted: var(--peo-muted);
+  --accent: var(--peo-link);
+}
+
+[data-theme="dark"] .ortho-explorer :is(.sidebar, .right-col) :is(h1, h2, h3, h4, .example-chip, .link-og, .rho, .fc) {
+  color: var(--peo-text);
+}
+
+[data-theme="dark"] .ortho-explorer :is(.sidebar, .right-col) :is(.mini-pill, .rightcol-hide) {
+  background: var(--peo-raised);
+  color: var(--peo-text);
+}
+
+[data-theme="dark"] .ortho-explorer .right-col :is(textarea, input, select) {
+  background: var(--peo-bg);
+  color: var(--peo-text);
+}
+
+/* Keep the desktop navigation transparent even though its mobile menu has a surface. */
+@media (min-width: 768px) {
+  [data-theme="dark"] #navbar-default .md\:bg-transparent {
+    background-color: transparent;
+  }
+
+  [data-theme="dark"] #navbar-default .md\:text-gray-50 {
+    color: #f9fafb;
+  }
+
+  [data-theme="dark"] #navbar-default .md\:hover\:bg-inherit:hover {
+    background-color: inherit;
+  }
+}
+
+[data-theme="dark"] :is(.peo-species-select__control, .peo-species-select__menu) {
+  background-color: var(--peo-surface);
+  border-color: var(--peo-border);
+}
+
+[data-theme="dark"] :is(.peo-species-select__single-value, .peo-species-select__input-container, .peo-species-select__option) {
+  color: var(--peo-text);
+}
+
+[data-theme="dark"] .peo-species-select__option--is-focused {
+  background-color: var(--peo-hover);
+}
+
+[data-theme="dark"] .peo-species-select__option--is-selected {
+  background-color: var(--peo-link);
+  color: var(--peo-bg);
+}

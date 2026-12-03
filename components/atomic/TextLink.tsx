@@ -16,11 +16,12 @@ const TextLink: React.FC<IProps & {[key: string]: any}> = ({
   ...moreAttributes  /* Eg: target="_blank" in the element */
 }) => {
   return (
-    <Link href={href}>
-      <a className={`text-plb-green hover:underline active:text-plb-red ${moreClassName} ${className}`} {...moreAttributes}>
-      {/* <a className={`text-plb-green hover:underline active:text-plb-red visited:text-plb-red ${moreClassName}`} {...moreAttributes}> */}
-        {children}
-      </a>
+    <Link
+      href={href}
+      className={['text-plb-green hover:underline active:text-plb-red', moreClassName, className].filter(Boolean).join(' ')}
+      {...moreAttributes}
+    >
+      {children}
     </Link>
   )
 }

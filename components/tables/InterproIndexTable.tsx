@@ -53,10 +53,10 @@ const InterproIndexTable: React.FC<IProps> = ({ initialGeneAnnotations, pageTota
     if (fetchId === fetchIdRef.current) {
       let apiUrl = `/api/interpro?pageIndex=${pageIndex}&pageSize=${pageSize}`
       if (queryFilter) {
-        apiUrl += `&queryFilter=${queryFilter}`
+        apiUrl += `&queryFilter=${encodeURIComponent(queryFilter)}`
       }
       if (Object.keys(sortByObject).length > 0) {
-        apiUrl += `&sortByObject=${JSON.stringify(sortByObject)}`
+        apiUrl += `&sortByObject=${encodeURIComponent(JSON.stringify(sortByObject))}`
       }
       fetch(apiUrl)
       .then(res => res.json())

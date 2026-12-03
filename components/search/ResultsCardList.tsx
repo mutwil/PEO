@@ -9,7 +9,7 @@ const ResultsCardList = ({ results, loading }) => {
         "Fetching results ..."
       ) : (
         results.genes.map((gene) => (
-          <GeneCard label={gene.label} alias={gene.alias} speciesName={gene.species.name} taxid={gene.species.tax} key={gene._id} />
+          <GeneCard label={gene.label} matchedSymbol={gene.matchedSymbol} alias={gene.alias} speciesName={gene.species.name} taxid={gene.species.tax} key={gene._id} />
         ))
       )}
     </div>

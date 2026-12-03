@@ -1,6 +1,8 @@
+import { escapeRegex } from "./requestValidation"
 import { ObjectId } from "mongoose"
 
 import Species from "../models/species"
+import { findArabidopsisSymbols } from "./geneSymbols"
 import Gene from "../models/gene"
 import connectMongo from "../utils/connectMongo"
 import GeneAnnotation from "../models/geneAnnotation"
@@ -110,9 +112,9 @@ export const getGenesPage = async ({
     {
       "$match": {
         "$or": [
-          { label: { "$regex": new RegExp(queryFilter), "$options": "i" } },
-          { "alias.label": { "$regex": new RegExp(queryFilter), "$options": "i" } },
-          { mapmanNames: { "$regex": new RegExp(queryFilter), "$options": "i" } },
+          { label: { "$regex": new RegExp(escapeRegex(queryFilter)), "$options": "i" } },
+          { "alias.label": { "$regex": new RegExp(escapeRegex(queryFilter)), "$options": "i" } },
+          { mapmanNames: { "$regex": new RegExp(escapeRegex(queryFilter)), "$options": "i" } },
         ]
       }
     },
@@ -278,13 +280,20 @@ export const getOneGene = async (
   For gene redirect by gene id
  */
 export const getOneGeneById = async (
-  id: ObjectId
+  id: string
 ) => {
   connectMongo()
   const gene = await Gene.findOne({ "_id": id })
     .populate("species")
     .lean()
   return gene
+}
+
+async function symbolLookup(term: string) {
+  const names = findArabidopsisSymbols(term)
+  const species = names.size ? await Species.findOne({ tax: 3702 }, "_id") : null
+  const filter = species ? { spe_id: species._id, label: { $in: [...names.keys()] } } : null
+  return { names, filter }
 }
 
 /*
@@ -297,10 +306,13 @@ export const getGenesSearchPage = async (
   pageSize: number = parseInt(process.env.pageSize),
 ) => {
   connectMongo()
+  searchTerm = searchTerm.trim()
+  const symbols = await symbolLookup(searchTerm)
   const searchFilter = {
     $or: [
       prefixFilter("label", searchTerm),
       arrayPrefixFilter("alias", "label", searchTerm),
+      ...(symbols.filter ? [symbols.filter] : []),
     ],
   }
   const genes = await Gene.aggregate()
@@ -325,7 +337,8 @@ export const getGenesSearchPage = async (
     pageIndex: pageIndex,
     pageTotal: pageTotal,
     numGenes: numGenes,
-    genes: genes,
+    genes: genes.map(gene => gene.species.tax === 3702
+      ? { ...gene, matchedSymbol: symbols.names.get(gene.label) } : gene),
   }
 }
 
@@ -353,8 +366,10 @@ export const getGeneLabelsSearchPage = async (
   pageSize: number = parseInt(process.env.pageSize),
 ) => {
   connectMongo()
+  searchTerm = searchTerm.trim()
+  const symbols = await symbolLookup(searchTerm)
   const skip = pageIndex * pageSize
-  const [byLabel, byAlias] = await Promise.all([
+  const [byLabel, byAlias, bySymbol] = await Promise.all([
     Gene.find(prefixFilter("label", searchTerm), "label alias")
       .collation(CASE_INSENSITIVE_COLLATION)
       .skip(skip)
@@ -363,10 +378,17 @@ export const getGeneLabelsSearchPage = async (
       .collation(CASE_INSENSITIVE_COLLATION)
       .skip(skip)
       .limit(pageSize),
+    symbols.filter ? Gene.find(symbols.filter, "label alias").collation(CASE_INSENSITIVE_COLLATION)
+      .skip(skip).limit(pageSize).lean() : [],
   ])
-  const seen = new Set(byLabel.map(g => g._id.toString()))
-  const genes = byLabel.concat(byAlias.filter(g => !seen.has(g._id.toString())))
-    .slice(0, pageSize)
+  const seen = new Set<string>()
+  const symbolHits = bySymbol.map(g => ({ ...g, matchedSymbol: symbols.names.get(g.label) }))
+  const genes = [...symbolHits, ...byLabel, ...byAlias].filter(g => {
+    const id = g._id.toString()
+    if (seen.has(id)) return false
+    seen.add(id)
+    return true
+  }).slice(0, pageSize)
   return { genes }
 }
 
@@ -377,11 +399,12 @@ export const getGeneLabelsSearchPage = async (
   return gene annotation names (filter for MAPMAN within the API call itself)
 */
 export const getManyGenes = async (
-  hits: {species_id: ObjectId, gene_label: string}[]
+  hits: {species_id?: ObjectId, gene_label: string}[]
 ) => {
   connectMongo()
   const results = Promise.all(
     hits.map(async (hit) => {
+      if (!hit.species_id) return null
       /*
         Match alias.label too: DIAMOND hits carry the identifier from the
         peptide FASTA, which for many species differs from the primary

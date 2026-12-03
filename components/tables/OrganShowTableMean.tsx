@@ -81,10 +81,10 @@ const OrganShowTableMean: React.FC<IProps> = ({ poLabel, speciesId, initialSaPag
     if (fetchId === fetchIdRef.current) {
       let apiUrl = `/api/sampleAnnotations/PO/${poLabel}?speciesId=${speciesId}&pageIndex=${pageIndex}&pageSize=${pageSize}&variant=mean`
       if (queryFilter) {
-        apiUrl += `&queryFilter=${queryFilter}`
+        apiUrl += `&queryFilter=${encodeURIComponent(queryFilter)}`
       }
       if (Object.keys(sortByObject).length > 0) {
-        apiUrl += `&sortByObject=${JSON.stringify(sortByObject)}`
+        apiUrl += `&sortByObject=${encodeURIComponent(JSON.stringify(sortByObject))}`
       }
       fetch(apiUrl)
         .then(res => res.json())

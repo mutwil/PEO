@@ -1,0 +1,12 @@
+bulkOrthoScape frontend for PEO
+Based on the plant-atlas-viewer release 9462a0ef4669c90fc29b0ac23a0ab0b69a2f71c6.
+
+From this directory, use Node 24 and run:
+  npm ci
+  VITE_API=/rna-seq ./node_modules/.bin/vite build
+  node scope-css.mjs
+
+Copy dist/Explorer.mjs into components/orthoscape/ in the PEO source tree.
+Copy dist/explorer.css into public/orthoscape/ as explorer-<first 12 hex digits of SHA256>.css.
+Update the stylesheet URL in pages/tools/expression-atlas.tsx and rebuild PEO.
+The React component uses PEO's React runtime and the atlas API at /rna-seq/api/.

@@ -1,5 +1,6 @@
+import { withPageInput } from "../../../../utils/withPageInput"
 import React from "react"
-import { NextPage, GetServerSideProps } from "next"
+import { NextPage } from "next"
 import { useRouter } from "next/router"
 import Head from "next/head"
 import dynamic from "next/dynamic"
@@ -13,6 +14,9 @@ import Header2 from "../../../../components/atomic/texts/Header2"
 import ExpressionDownloadLink from "../../../../components/graphs/ExpressionDownloadLink"
 import { TabBodyGroup, TabBodyItem, TabGroup, TabHeaderGroup, TabHeaderItem } from "../../../../components/atomic/tabs"
 import TopSpmOrgansSection from "../../../../components/cards/TopSpmOrgansSection"
+import SingleCellFamilyExpression from "../../../../components/orthoscape/SingleCellFamilyExpression"
+import { findSingleCellFamily } from "../../../../utils/singleCellGeneFamilies"
+import GeneFamilyExpression from "../../../../components/orthoscape/GeneFamilyExpression"
 import PccTable from "../../../../components/tables/PccTable"
 
 const ExpressionTabs = dynamic(() => import("../../../../components/graphs/ExpressionTabs"), {ssr: false})
@@ -24,10 +28,12 @@ import {
 } from "../../../../utils/sampleAnnotations"
 import { getOneSpecies } from "../../../../utils/species"
 import { getOneGene } from "../../../../utils/genes"
-import { capitalizeFirstLetter } from "../../../../utils/strings"
-import { aliasStatsSuffix } from "../../../../utils/alias"
+import { isBlastDerivedAlias } from "../../../../utils/alias"
+import { findArabidopsisHit } from "../../../../utils/arabidopsisHit"
+import symbols from "../../../../data/arabidopsis-symbols.json"
+import { findOrthoScapeFamilies } from "../../../../utils/orthoscapeGeneFamilies"
 
-export const getServerSideProps: GetServerSideProps = async ({ params, query }) => {
+export const getServerSideProps = withPageInput(async ({ params, query }) => {
   connectMongo()
   const species = await getOneSpecies(params.taxid)
   /*
@@ -45,6 +51,27 @@ export const getServerSideProps: GetServerSideProps = async ({ params, query }) 
   if (!gene) {
     return { notFound: true }
   }
+  const curatedAliases = species.tax === 3702 ? symbols[gene.label] ?? [] : []
+  const aliases = [...new Set<string>([
+    ...curatedAliases,
+    ...gene.alias.filter(alias => !isBlastDerivedAlias(alias)).map(alias => alias.label),
+  ].map(label => label?.trim()).filter(label => label && label.toUpperCase() !== gene.label.toUpperCase()))]
+  const [orthoscapeMapping, arabidopsisHit] = await Promise.all([
+    findOrthoScapeFamilies(species.tax, gene.label, gene.alias),
+    aliases.length ? null : findArabidopsisHit(species.tax, gene.label),
+  ])
+  const singleCellFamily = await findSingleCellFamily(species.tax, gene.label, gene.alias, orthoscapeMapping)
+  const hitAliases = new Map<string, string>()
+  if (arabidopsisHit?.status === "hit") {
+    const { label, referenceSymbols } = arabidopsisHit.hit
+    const locus = label.replace(/\.\d+$/, "").toUpperCase()
+    for (const alias of [...(symbols[locus] ?? []), ...referenceSymbols]) {
+      const key = alias.toUpperCase()
+      if (key !== locus && key !== label.toUpperCase() && !hitAliases.has(key)) {
+        hitAliases.set(key, alias)
+      }
+    }
+  }
   const mapmanGas = gene.gene_annotations.filter(ga => ga.type === "MAPMAN")
   const interproGas = gene.gene_annotations.filter(ga => ga.type === "INTERPRO")
   const sampleAnnotations = await getSampleAnnotationsGraphData(params.taxid, params.geneLabel, "PO")
@@ -56,6 +83,11 @@ export const getServerSideProps: GetServerSideProps = async ({ params, query }) 
     props: {
       species: JSON.parse(JSON.stringify(species)),
       gene: JSON.parse(JSON.stringify(gene)),
+      orthoscapeMapping,
+      singleCellFamily,
+      aliases,
+      arabidopsisHit,
+      arabidopsisHitAliases: [...hitAliases.values()],
       mapmanGas: JSON.parse(JSON.stringify(mapmanGas)),
       interproGas: JSON.parse(JSON.stringify(interproGas)),
       sampleAnnotations: JSON.parse(JSON.stringify(sampleAnnotations)),
@@ -63,7 +95,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, query }) 
       topSpmSasMedian: JSON.parse(JSON.stringify(topSpmSasMedian)),
     }
   }
-}
+})
 
 interface GeneShowContextType {
   geneLabel: string
@@ -71,9 +103,22 @@ interface GeneShowContextType {
 
 export const GeneShowContext = React.createContext<GeneShowContextType | null>(null)
 
-const GenePage: NextPage = ({species, gene, mapmanGas, interproGas, sampleAnnotations, topSpmSasMean, topSpmSasMedian }) => {
+const GenePage: NextPage = ({species, gene, orthoscapeMapping, singleCellFamily, aliases, arabidopsisHit, arabidopsisHitAliases, mapmanGas, interproGas, sampleAnnotations, topSpmSasMean, topSpmSasMedian }) => {
   const router = useRouter()
   const { taxid, geneLabel } = router.query
+  const families = new Map<string, string>()
+  for (const family of orthoscapeMapping?.families ?? []) {
+    families.set(family.id, "#orthoscape-expression")
+  }
+  if (singleCellFamily && !families.has(singleCellFamily.id)) {
+    families.set(singleCellFamily.id, "#single-cell-expression")
+  }
+  const hit = arabidopsisHit?.status === "hit" ? arabidopsisHit.hit : null
+  const hitStatus = {
+    "no-peptide": "No peptide sequence available",
+    "no-hit": "No significant hit found",
+    unavailable: "Search temporarily unavailable",
+  }
 
   return (
     <Layout>
@@ -85,27 +130,46 @@ const GenePage: NextPage = ({species, gene, mapmanGas, interproGas, sampleAnnota
         <section className="mb-4">
           <Header1>Gene {geneLabel}</Header1>
           <p>Species name: <span className="italic">{species.name}</span></p>
-          <p>Taxanomic ID: {taxid}</p>
-          {gene.alias && gene.alias.length > 0 && (
-            <div className="text-sm text-gray-500 mt-1">
-              <span>Also known as: </span>
-              {gene.alias.map((a, i) => (
-                <span key={i}>
-                  <span className="font-mono">{a.label}</span>
-                  <span className="text-gray-400">{aliasStatsSuffix(a)}</span>
-                  {i < gene.alias.length - 1 && ", "}
-                </span>
-              ))}
-            </div>
-          )}
+          <p>Taxonomic ID: {taxid}</p>
         </section>
 
-        <div className="flex italic text-sm gap-2 my-3">
+        <section className="my-4 border-y border-gray-500/30 py-3" aria-labelledby="gene-identity">
+          <h2 id="gene-identity" className="mb-2 text-lg font-semibold">Gene identity</h2>
+          <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[max-content_minmax(0,1fr)]">
+            <dt className="font-medium">{aliases.length ? "Gene alias" : "Best Arabidopsis protein hit"}</dt>
+            <dd className="break-words">
+              {aliases.length ? aliases.join(", ") : hit ? (
+                <>
+                  <span className="font-mono">{hit.label}</span>
+                  {arabidopsisHitAliases.length > 0 && ` (${arabidopsisHitAliases.join(", ")})`}
+                  {" · "}{hit.bitScore} bits · E-value {hit.evalue.toExponential()} · {hit.identity}% identity
+                </>
+              ) : hitStatus[arabidopsisHit?.status]}
+            </dd>
+            <dt className="font-medium">Gene family</dt>
+            <dd>
+              {families.size ? Array.from(families, ([id, href], index) => (
+                <React.Fragment key={id}>
+                  {index > 0 && ", "}
+                  <TextLink href={href}>{id}</TextLink>
+                </React.Fragment>
+              )) : "No family mapping available"}
+            </dd>
+          </dl>
+        </section>
+
+        <div className="flex flex-wrap italic text-sm gap-2 my-3">
           <TextLink href="#top-spm">
             Organ specificity
           </TextLink>|
           <TextLink href="#expression-graph">
             Expression graph
+          </TextLink>|
+          <TextLink href="#orthoscape-expression">
+            Cross-species family expression
+          </TextLink>|
+          <TextLink href="#single-cell-expression">
+            Single-cell family expression
           </TextLink>|
           <TextLink href="#mapman-annotations">
             Mapman annotations
@@ -162,6 +226,9 @@ const GenePage: NextPage = ({species, gene, mapmanGas, interproGas, sampleAnnota
             </>
           )}
         </section>
+
+        <GeneFamilyExpression key={`${species.tax}:${gene.label}`} mapping={orthoscapeMapping} />
+        <SingleCellFamilyExpression family={singleCellFamily} />
 
         <section className="mt-10 mb-4" id="mapman-annotations">
           <Header2>Mapman annotations</Header2>

@@ -17,6 +17,7 @@ export const getSampleAnnotations = async (
   geneLabel: string,
   type: string = "PO",
   projection?: string[],
+  limit = 5000,
 ) => {
   connectMongo()
   const species = await Species.findOne({ "tax": taxid }, "_id")
@@ -53,7 +54,7 @@ export const getSampleAnnotations = async (
     "spe_id": species._id,
     "g_id": gene._id,
     "type": type,
-  }, projection).lean()
+  }, projection).limit(limit).lean()
   return sas
 }
 
@@ -129,7 +130,7 @@ export const getSampleAnnotationsGraphData = async (
 */
 interface organSpecificSasInputArgs {
   poLabel: string
-  speciesId?: ObjectId | null
+  speciesId?: import("mongoose").Types.ObjectId | null
   pageIndex?: number
   pageSize?: number
   queryFilter?: string | null

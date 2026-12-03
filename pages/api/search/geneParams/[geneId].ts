@@ -1,20 +1,22 @@
+import { record, objectId } from "../../../../utils/requestValidation"
+import { apiInputError } from "../../../../utils/apiInputError"
 import type { NextApiRequest, NextApiResponse } from 'next'
 
 import { getOneGeneById } from '../../../../utils/genes'
 
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<Data>
+  res: NextApiResponse
 ) {
   switch (req.method) {
     case "GET":
       try {
-        const { geneId } = req.query
+        record(req.query, ["geneId"])
+        const geneId = objectId(req.query.geneId, "geneId")
         const result = await getOneGeneById(geneId)
         res.status(200).json(result)
       } catch (error) {
-        console.log(error)
-        res.status(422).json({ error: "invalid query" })
+        return apiInputError(res, error)
       }
       break
     default:

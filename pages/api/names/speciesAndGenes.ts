@@ -1,18 +1,39 @@
+import { record, taxid, text, InvalidInput } from "../../../utils/requestValidation"
+import { apiInputError } from "../../../utils/apiInputError"
 import type { NextApiRequest, NextApiResponse } from 'next'
+import type { ObjectId } from 'mongoose'
 
 import { getManyGenes } from '../../../utils/genes'
 import { getManySpecies } from '../../../utils/species'
 
+interface GeneHit {
+  taxid: number
+  gene_label: string
+  species_name?: string
+  species_id?: ObjectId
+  names?: string[]
+  resolved_label?: string | null
+  has_expression_data?: boolean
+}
+
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<Data>
+  res: NextApiResponse
 ) {
   switch (req.method) {
     case "POST":
       try {
         // The raw array of {taxid, gene_label} objects
         // derived from diamond search API
-        const hits = req.body
+        record(req.query, [])
+        if (!Array.isArray(req.body) || req.body.length > 100) {
+          throw new InvalidInput("Expected an array of at most 100 gene hits")
+        }
+        const hits: GeneHit[] = req.body.map((value: unknown) => {
+          const hit = record(value, ["taxid", "gene_label"])
+          if (typeof hit.taxid !== "number") throw new InvalidInput("taxid must be a number")
+          return { taxid: taxid(hit.taxid), gene_label: text(hit.gene_label, "gene_label") }
+        })
         // Call Next.js's API to get species name and _id
         const species = await getManySpecies(hits.map(hit => hit.taxid))
         // Not every DIAMOND hit necessarily has a matching species/gene doc in
@@ -59,8 +80,7 @@ export default async function handler(
         })
         res.status(200).json(hits)
       } catch (error) {
-        console.log(error)
-        res.status(422).json({ error: "invalid query" })
+        return apiInputError(res, error)
       }
       break
     default:
